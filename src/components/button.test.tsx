@@ -16,6 +16,13 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toHaveClass("bg-error");
   });
 
+  // Oracle: the developer (17.12.2026) — the palette's „+ Titel“ is 28px high.
+  it("gives size xs a fixed 28px with 12px text and a narrow gap", () => {
+    render(<Button size="xs" variant="tinted">+ Titel</Button>);
+    expect(screen.getByRole("button")).toHaveClass("h-7", "px-3", "text-xs", "gap-1");
+    expect(screen.getByRole("button")).not.toHaveClass("gap-2");
+  });
+
   it("gives size control one fixed height and 14px text, bordered or not", () => {
     render(
       <>

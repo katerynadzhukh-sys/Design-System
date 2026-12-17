@@ -78,6 +78,9 @@ export const buttonVariants = cva(
       size: {
         default: "px-6 py-3",
         sm: "px-4 py-2 text-xs",
+        // A small building block in a dense row (a template editor's palette, „+ Titel“): a fixed 28px with
+        // 12px text and a 4px gap, so a bordered tinted button is 28px too.
+        xs: "h-7 gap-1 px-3 text-xs",
         lg: "px-8 py-4",
         // Lines up with a framed Input / Select in one form row: their height
         // (py-3 + 24px line + 1px border top and bottom = 50px) and body text.

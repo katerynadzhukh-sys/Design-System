@@ -36,7 +36,7 @@ const meta = {
     },
     size: {
       control: "select",
-      options: ["default", "sm", "lg", "field", "control", "icon", "icon-sm"],
+      options: ["default", "sm", "xs", "lg", "field", "control", "icon", "icon-sm"],
     },
     asChild: { control: false },
   },
@@ -238,19 +238,19 @@ export const TintedPalette: Story = {
   render: () => (
     <div className="flex max-w-xl flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="tinted">+ Titel</Button>
-        <Button size="sm" variant="tinted">+ Datum</Button>
-        <Button size="sm" variant="tinted">+ Überschrift</Button>
+        <Button size="xs" variant="tinted">+ Titel</Button>
+        <Button size="xs" variant="tinted">+ Datum</Button>
+        <Button size="xs" variant="tinted">+ Überschrift</Button>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="tinted-ai">+ Zusammenfassung</Button>
-        <Button size="sm" variant="tinted-ai">+ To-dos</Button>
-        <Button size="sm" variant="tinted-ai-dashed">+ Freier KI-Abschnitt</Button>
+        <Button size="xs" variant="tinted-ai">+ Zusammenfassung</Button>
+        <Button size="xs" variant="tinted-ai">+ To-dos</Button>
+        <Button size="xs" variant="tinted-ai-dashed">+ Freier KI-Abschnitt</Button>
       </div>
       {/* With the violet accent, AI moves to rose, so the two groups stay apart. */}
       <div data-accent="violet" className="flex flex-wrap gap-2">
-        <Button size="sm" variant="tinted">+ Teilnehmer</Button>
-        <Button size="sm" variant="tinted-ai">+ Entscheidungen</Button>
+        <Button size="xs" variant="tinted">+ Teilnehmer</Button>
+        <Button size="xs" variant="tinted-ai">+ Entscheidungen</Button>
       </div>
     </div>
   ),
@@ -267,6 +267,10 @@ export const TintedPalette: Story = {
     const violetAi = getComputedStyle(canvas.getByRole("button", { name: "+ Entscheidungen" })).borderTopColor;
     await expect(violetAi).not.toBe(violetAccent);
     await expect(getComputedStyle(canvas.getByRole("button", { name: "+ Freier KI-Abschnitt" })).borderTopStyle).toBe("dashed");
+    // `size="xs"`: every building block is 28px high, framed or dashed.
+    for (const button of canvas.getAllByRole("button")) {
+      await expect(Math.round(button.getBoundingClientRect().height)).toBe(28);
+    }
   },
 };
 
