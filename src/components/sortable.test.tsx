@@ -131,3 +131,43 @@ describe('Sortable click guard', () => {
     vi.useRealTimers();
   });
 });
+
+/* `handleOnly`: an item holding fields (a template editor's block). ORACLE: the developer's need
+ * (17.12.2026) — a press and a drag in a field select text; only the grip carries the item. */
+describe('SortableItem handleOnly', () => {
+  function Blocks() {
+    return (
+      <Sortable value={{ blocks: ["a", "b"] }} strategy="vertical" onValueCommit={() => {}}>
+        <SortableGroup value="blocks" items={["a", "b"]}>
+          {["a", "b"].map((id) => (
+            <SortableItem key={id} value={id} handleOnly>
+              <input aria-label={`Feld ${id}`} defaultValue={`Text ${id}`} />
+              <SortableItemHandle vertical label={`Verschieben: ${id}`} />
+            </SortableItem>
+          ))}
+        </SortableGroup>
+      </Sortable>
+    );
+  }
+
+  it('keeps the item selectable and does not start a drag from a field', async () => {
+    render(<Blocks />);
+    const field = screen.getByRole('textbox', { name: 'Feld a' });
+    expect(field.closest('[data-slot="sortable-item"]')?.className).not.toMatch(/select-none/);
+    act(() => { fireEvent.mouseDown(field, { button: 0, clientX: 10, clientY: 10 }); });
+    act(() => { fireEvent.mouseMove(document, { clientX: 10, clientY: 40 }); });
+    expect(document.querySelector('[data-dragging]')).toBeNull();
+    act(() => { fireEvent.mouseUp(document, { clientX: 10, clientY: 40 }); });
+  });
+
+  it('starts a drag from the grip, which shows a grab cursor', async () => {
+    render(<Blocks />);
+    const grip = screen.getByRole('button', { name: 'Verschieben: a' });
+    expect(grip).toHaveClass('cursor-grab', 'touch-none');
+    act(() => { fireEvent.mouseDown(grip, { button: 0, clientX: 10, clientY: 10 }); });
+    act(() => { fireEvent.mouseMove(document, { clientX: 10, clientY: 40 }); });
+    expect(document.querySelector('[data-dragging]')).not.toBeNull();
+    act(() => { fireEvent.mouseUp(document, { clientX: 10, clientY: 40 }); });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
+  });
+});

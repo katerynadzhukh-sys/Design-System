@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, within } from "storybook/test";
 import { Card, CardContent, CardTitle } from "./card";
+import { Input } from "./input";
 import { Sortable, SortableDropZone, SortableGroup, SortableItem, SortableItemHandle, SortableOverlay } from "./sortable";
 
 /**
@@ -69,5 +70,44 @@ export const EmptyGroup: Story = {
   render: () => <Board favorites={[]} />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByText("Hierher ziehen, um ein Thema zu favorisieren")).toBeNull();
+  },
+};
+
+function BlocksExample() {
+  const [value, setValue] = useState<Record<string, string[]>>({ blocks: ["Überschrift", "Textabschnitt", "KI-Abschnitt"] });
+  const block = (id: string) => (
+    <div className="flex items-center gap-2 rounded-xl border border-outline-variant bg-surface px-4 py-3">
+      <Input size="sm" aria-label={id} defaultValue={id} />
+      <SortableItemHandle vertical size="icon-sm" label={`Verschieben: ${id}`} />
+    </div>
+  );
+  return (
+    <div className="max-w-md">
+      <Sortable value={value} strategy="vertical" onValueCommit={setValue}>
+        <SortableGroup value="blocks" items={value.blocks} className="flex flex-col gap-2.5">
+          {value.blocks.map((id) => (
+            <SortableItem key={id} value={id} handleOnly>
+              {block(id)}
+            </SortableItem>
+          ))}
+        </SortableGroup>
+        <SortableOverlay lift="row">{({ value: id }) => block(id)}</SortableOverlay>
+      </Sortable>
+    </div>
+  );
+}
+
+/**
+ * `handleOnly`: blocks that hold fields (a template editor). Only the grip
+ * carries a block — mouse, touch and keyboard; in the fields a press places
+ * the cursor and a drag selects text.
+ */
+export const HandleOnly: Story = {
+  render: () => <BlocksExample />,
+  // Oracle: the field's text can be selected (no `user-select: none` on it); the grip is the drag cursor.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(getComputedStyle(canvas.getByRole("textbox", { name: "Überschrift" })).userSelect).not.toBe("none");
+    await expect(getComputedStyle(canvas.getByRole("button", { name: "Verschieben: Überschrift" })).cursor).toBe("grab");
   },
 };

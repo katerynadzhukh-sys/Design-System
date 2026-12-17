@@ -601,6 +601,8 @@ SortableGroupHandle.displayName = "SortableGroupHandle";
 interface ItemHandle {
   setRef: (node: HTMLElement | null) => void;
   attributes: Record<string, unknown>;
+  /** `handleOnly`: the grip is also the mouse and touch handle. */
+  handleOnly: boolean;
 }
 const ItemHandleContext = React.createContext<ItemHandle | null>(null);
 
@@ -609,6 +611,12 @@ export interface SortableItemProps extends React.HTMLAttributes<HTMLElement> {
   value: string;
   /** Render onto the child element (a `SidebarCard`) instead of a wrapping `<div>`. */
   asChild?: boolean;
+  /**
+   * Only the grip (`SortableItemHandle`) starts a drag — mouse, touch and keyboard — and the item keeps
+   * its text selection: for an item that holds fields (a template editor's block), where a press in a
+   * field must place the cursor and a drag must select text.
+   */
+  handleOnly?: boolean;
 }
 
 interface ItemParts {
@@ -622,7 +630,8 @@ interface ItemParts {
   transition: string | undefined;
 }
 
-type ItemElementProps = Omit<SortableItemProps, "value"> & {
+type ItemElementProps = Omit<SortableItemProps, "value" | "handleOnly"> & {
+  handleOnly: boolean;
   elementRef: React.Ref<HTMLElement>;
   dragging: boolean;
   pressing: boolean;
@@ -638,7 +647,7 @@ type ItemElementProps = Omit<SortableItemProps, "value"> & {
    that its `SortableItem` hears about. With `asChild` that spares the
    consumer's row (its menu, its preview) the same. */
 const ItemElement = React.memo(function ItemElement({
-  elementRef, dragging, pressing, transform, transition, startMouse, startTouch, droppedAt, asChild = false, className,
+  elementRef, dragging, pressing, transform, transition, startMouse, startTouch, droppedAt, handleOnly, asChild = false, className,
   style, onClickCapture, onContextMenu, children, ...props
 }: ItemElementProps) {
   // Mouse and touch start on the whole item. Events from a portaled menu
@@ -657,16 +666,17 @@ const ItemElement = React.memo(function ItemElement({
       style={{ ...style, transform, transition }}
       className={cn(
         // No text selection, iOS callout, tap highlight or scroll delay on a
-        // long press — on the item AND every descendant.
-        "touch-manipulation select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]",
-        "[&_*]:select-none [&_*]:[-webkit-touch-callout:none]",
+        // long press — on the item AND every descendant. Not with `handleOnly`:
+        // the item is pressed and dragged only by its grip, its fields stay fields.
+        !handleOnly && "touch-manipulation select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]",
+        !handleOnly && "[&_*]:select-none [&_*]:[-webkit-touch-callout:none]",
         // The press being counted: the item sinks over the press time.
         pressing && "scale-[0.96]",
         dragging && "opacity-40",
         className,
       )}
-      onMouseDown={fromInside(startMouse)}
-      onTouchStart={fromInside(startTouch)}
+      onMouseDown={handleOnly ? undefined : fromInside(startMouse)}
+      onTouchStart={handleOnly ? undefined : fromInside(startTouch)}
       onClickCapture={(e: React.MouseEvent<HTMLElement>) => {
         onClickCapture?.(e);
         if (performance.now() - droppedAt.current > CLICK_AFTER_DROP_MS) return;
@@ -688,7 +698,7 @@ const ItemElement = React.memo(function ItemElement({
 
 /** What both kinds of item share: refs, the long-press guard, the handle context, the memoised element. */
 function ItemShell({
-  value, parts, forwardedRef, ...props
+  value, parts, forwardedRef, handleOnly = false, ...props
 }: SortableItemProps & { parts: ItemParts; forwardedRef: React.ForwardedRef<HTMLElement> }) {
   const state = useSortableState("SortableItem");
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging } = parts;
@@ -709,16 +719,23 @@ function ItemShell({
   );
   React.useEffect(() => {
     const node = nodeRef.current;
-    if (!node) return;
+    if (!node || handleOnly) return;
     const refuse = (e: Event) => e.preventDefault();
     node.addEventListener("selectstart", refuse);
     return () => node.removeEventListener("selectstart", refuse);
-  }, []);
+  }, [handleOnly]);
 
   const onKeyDown = listeners?.onKeyDown;
+  const onMouseDown = listeners?.onMouseDown;
+  const onTouchStart = listeners?.onTouchStart;
   const handle = React.useMemo<ItemHandle>(
-    () => ({ setRef: setActivatorNodeRef, attributes: { ...attributes, onKeyDown } }),
-    [setActivatorNodeRef, attributes, onKeyDown],
+    () => ({
+      setRef: setActivatorNodeRef,
+      // `handleOnly`: the grip takes the mouse and the touch as well as the keyboard.
+      attributes: handleOnly ? { ...attributes, onKeyDown, onMouseDown, onTouchStart } : { ...attributes, onKeyDown },
+      handleOnly,
+    }),
+    [setActivatorNodeRef, attributes, onKeyDown, onMouseDown, onTouchStart, handleOnly],
   );
   // The move's own transition, plus the press (scale) and the fade. None of
   // it with reduced motion.
@@ -736,6 +753,7 @@ function ItemShell({
         startMouse={listeners?.onMouseDown}
         startTouch={listeners?.onTouchStart}
         droppedAt={state.droppedAt}
+        handleOnly={handleOnly}
         {...props}
       />
     </ItemHandleContext.Provider>
@@ -768,7 +786,10 @@ function LockedItem({ group, ...props }: ItemKindProps) {
   return <ItemShell {...props} parts={parts} />;
 }
 
-/** One item: the whole element is the mouse and touch handle. `data-dragging` while it is carried. */
+/**
+ * One item: the whole element is the mouse and touch handle (or only its grip, `handleOnly`).
+ * `data-dragging` while it is carried.
+ */
 const SortableItem = React.forwardRef<HTMLElement, SortableItemProps>((props, ref) => {
   const state = useSortableState("SortableItem");
   // Groups register under that prefix; an item with it would be taken for one.
@@ -789,16 +810,18 @@ export type SortableItemHandleProps = Omit<ButtonProps, "children"> & {
 };
 
 /** The grip of a sortable item: its keyboard handle. Renders nothing outside a `SortableItem`. */
-function SortableItemHandle({ label, vertical = false, variant = "ghost", size = "icon", onClick, ...props }: SortableItemHandleProps) {
+function SortableItemHandle({ label, vertical = false, variant = "ghost", size = "icon", onClick, className, ...props }: SortableItemHandleProps) {
   const handle = React.useContext(ItemHandleContext);
   if (!handle) return null;
-  const { setRef, attributes } = handle;
+  const { setRef, attributes, handleOnly } = handle;
   return (
     <Button
       ref={setRef}
       variant={variant}
       size={size}
       data-slot="sortable-item-handle"
+      // `handleOnly`: the grip is what the pointer drags — a grab cursor, and no browser panning on it.
+      className={cn(handleOnly && "cursor-grab touch-none select-none active:cursor-grabbing", className)}
       {...attributes}
       aria-label={label}
       title={label}
