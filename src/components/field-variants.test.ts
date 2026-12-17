@@ -37,6 +37,16 @@ const prefixesOf = (classes: string, token: string) =>
     .map((cls) => cls.slice(0, -token.length))
     .sort();
 
+// Oracle: ki-chat's template editor (screenshot of 17.12.2026) — the instruction of an AI section in a violet
+// frame on a light violet fill.
+describe("fieldVariants ai", () => {
+  it("frames the field in the AI colour on a light AI fill, red when invalid", () => {
+    const classes = fieldVariants({ variant: "ai" }).split(/\s+/);
+    expect(classes).toEqual(expect.arrayContaining(["border", "border-ai/40", "bg-ai/5", "rounded-field", "aria-[invalid=true]:border-error"]));
+    expect(classes).not.toContain("border-outline-variant");
+  });
+});
+
 describe("fieldFrameClassName", () => {
   const field = fieldVariants({ variant: "default" });
 

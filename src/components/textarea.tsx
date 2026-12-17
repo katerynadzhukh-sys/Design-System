@@ -8,8 +8,9 @@ import { fieldVariants } from "./field-variants";
  * `aria-invalid` validation optics) via the shared fieldVariants.
  * `variant="inline"` is the borderless in-flow field for composers inside
  * Cards; `variant="editable"` edits a paragraph in place, keeping its look,
- * and grows with its content. Min-height and the resize handle only make sense on the framed
- * default variant, so they are applied conditionally.
+ * and grows with its content; `variant="ai"` is the framed field in the AI colour (what a model is
+ * told to write). Min-height and the resize handle only make sense on the framed variants
+ * (`default`, `ai`), so they are applied conditionally.
  */
 export interface TextareaProps
   extends React.ComponentProps<"textarea">,
@@ -21,7 +22,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       ref={ref}
       className={cn(
         fieldVariants({ variant }),
-        (variant ?? "default") === "default" && "min-h-24 resize-y",
+        ((variant ?? "default") === "default" || variant === "ai") && "min-h-24 resize-y",
         className,
       )}
       {...props}

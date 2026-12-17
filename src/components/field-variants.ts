@@ -41,7 +41,11 @@ const fieldBox = "w-full text-on-surface";
  * should hug its text takes `w-auto`. A `readOnly` field drops the outline at
  * rest — it is text then — but keeps the focus outline.
  *
- * Invalid state: `default` turns its border red. `inline` and `title` have no
+ * `ai` — the framed field in the AI colour: what a model is told to write (a
+ * template's AI section, ki-chat), on a light AI fill in an AI frame, the focus
+ * halo in the AI tint. Sizes, radius and invalid state as `default`.
+ *
+ * Invalid state: `default` and `ai` turn their border red. `inline` and `title` have no
  * border to colour, so `aria-invalid` turns their placeholder red instead — a
  * required field left empty is exactly when the placeholder is what shows.
  */
@@ -58,6 +62,10 @@ export const fieldVariants = cva(
         default: [
           `${framedFieldSurface} px-4 py-3`,
           "focus-visible:ring-(length:--field-focus-halo) focus-visible:ring-primary/10",
+        ],
+        ai: [
+          "rounded-field border border-ai/40 bg-ai/5 px-4 py-3",
+          "focus-visible:ring-(length:--field-focus-halo) focus-visible:ring-ai/10",
         ],
         inline:
           "rounded-none border-0 bg-transparent p-0 text-sm focus-visible:ring-0 aria-[invalid=true]:placeholder:text-error",
