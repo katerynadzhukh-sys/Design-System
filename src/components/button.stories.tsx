@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { ChevronDown, ListFilter, Mic, Square, Trash2 } from "lucide-react";
+import { ChevronDown, FlaskConical, ListFilter, Mic, Square, Trash2 } from "lucide-react";
 import { expect, fn } from "storybook/test";
 import { Button } from "./button";
 import { resolvedColor } from "../test/fixtures/combobox-panel";
@@ -36,7 +36,7 @@ const meta = {
     },
     size: {
       control: "select",
-      options: ["default", "sm", "xs", "lg", "field", "control", "icon", "icon-sm"],
+      options: ["default", "sm", "xs", "md", "lg", "field", "control", "icon", "icon-sm"],
     },
     asChild: { control: false },
   },
@@ -230,6 +230,25 @@ export const ControlRow: Story = {
 };
 
 /**
+ * `size="md"`: a section's own action beside its small-capitals title (a
+ * template editor's „Vorschau testen“) — 36px, 14px medium text.
+ */
+export const SectionAction: Story = {
+  render: () => (
+    <div className="flex max-w-xl items-center justify-between gap-3">
+      <span className="text-xs font-semibold tracking-wider text-on-surface-variant uppercase">So sieht das Ergebnis aus</span>
+      <Button size="md"><FlaskConical aria-hidden className="size-4" />Vorschau testen</Button>
+    </div>
+  ),
+  // ORACLE: the developer's measure (17.12.2026) — 36px high, 14px text.
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Vorschau testen" });
+    await expect(Math.round(button.getBoundingClientRect().height)).toBe(36);
+    await expect(getComputedStyle(button).fontSize).toBe("14px");
+  },
+};
+
+/**
  * `tinted`, `tinted-ai`, `tinted-ai-dashed`: building blocks to add, as in a
  * template editor's palette (ki-chat) — what is filled in or fixed in the accent
  * colour, what a model writes in the AI colour, a free AI section dashed.
@@ -254,13 +273,15 @@ export const TintedPalette: Story = {
       </div>
     </div>
   ),
-  // ORACLE: tokens.css — the accent block's text is `--color-primary`, the AI block's frame `--color-ai` at
-  // 50 %, and the two frames differ, also with the violet accent (AI then rose); the free section's frame is dashed.
+  // ORACLE: tokens.css — the accent block's text is `--color-primary`, the AI block's text `--color-ai` (ki-chat:
+  // the label in the block's colour), and the two frames differ, also with the violet accent (AI then rose); the
+  // free section's frame is dashed.
   play: async ({ canvas, canvasElement }) => {
     const accent = getComputedStyle(canvas.getByRole("button", { name: "+ Titel" })).color;
     const ai = getComputedStyle(canvas.getByRole("button", { name: "+ Zusammenfassung" })).borderTopColor;
     await expect(accent).toBe(resolvedColor(canvasElement, "var(--color-primary)"));
-    await expect(ai).toBe(resolvedColor(canvasElement, "color-mix(in oklab, var(--color-ai) 50%, transparent)"));
+    await expect(ai).toBe(resolvedColor(canvasElement, "var(--color-ai)"));
+    await expect(getComputedStyle(canvas.getByRole("button", { name: "+ Zusammenfassung" })).color).toBe(ai);
     await expect(ai).not.toBe(getComputedStyle(canvas.getByRole("button", { name: "+ Titel" })).borderTopColor);
     // The violet accent: the AI frame is not the accent's.
     const violetAccent = getComputedStyle(canvas.getByRole("button", { name: "+ Teilnehmer" })).borderTopColor;

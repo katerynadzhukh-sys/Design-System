@@ -66,13 +66,14 @@ export const buttonVariants = cva(
           "text-on-surface-variant hover:text-on-surface",
           "aria-[pressed=true]:text-primary",
         ].join(" "),
-        // A building block to add, as in ki-chat's template palette („+ Titel“): a thin frame and a light fill
-        // in the accent colour; hover draws the frame in full. `tinted-ai` is the same in the AI colour (what a
-        // model writes) on the AI container, which is opaque, so the label keeps AA on any surface;
-        // `tinted-ai-dashed` with a dashed frame (a free AI section, still to be described).
-        tinted: "border border-primary/50 bg-primary/10 text-primary hover:border-primary",
-        "tinted-ai": "border border-ai/50 bg-ai-container text-on-ai-container hover:border-ai",
-        "tinted-ai-dashed": "border border-dashed border-ai/60 bg-ai-container text-on-ai-container hover:border-ai",
+        // A building block to add, as in ki-chat's template palette („+ Titel“): a thin frame in the accent
+        // colour on a light fill of it, the label in the accent; hover thickens the frame (a 1px ring), so the
+        // fill — and the label's contrast — stays. `tinted-ai` is the same in the AI colour (what a model
+        // writes) on the AI container, which is opaque, so the label keeps AA on any surface (5.2:1 light,
+        // 6.6:1 dark); `tinted-ai-dashed` with a dashed frame (a free AI section), solid on hover.
+        tinted: "border border-primary bg-primary/10 text-primary hover:ring-1 hover:ring-primary",
+        "tinted-ai": "border border-ai bg-ai-container text-ai hover:ring-1 hover:ring-ai",
+        "tinted-ai-dashed": "border border-dashed border-ai bg-ai-container text-ai hover:border-solid",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
@@ -81,6 +82,9 @@ export const buttonVariants = cva(
         // A small building block in a dense row (a template editor's palette, „+ Titel“): a fixed 28px with
         // 12px text and a 4px gap, so a bordered tinted button is 28px too.
         xs: "h-7 gap-1 px-3 text-xs",
+        // A section's own action beside its small-capitals title (a template editor's „Vorschau testen“): a
+        // fixed 36px with 14px medium text and 16px side padding — between `sm` (32px, 12px) and `control` (44px).
+        md: "h-9 px-4 text-sm font-medium",
         lg: "px-8 py-4",
         // Lines up with a framed Input / Select in one form row: their height
         // (py-3 + 24px line + 1px border top and bottom = 50px) and body text.

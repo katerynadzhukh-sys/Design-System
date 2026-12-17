@@ -23,6 +23,12 @@ describe("Button", () => {
     expect(screen.getByRole("button")).not.toHaveClass("gap-2");
   });
 
+  // Oracle: the developer (17.12.2026) — „Vorschau testen“ is 36px high with 14px text.
+  it("gives size md a fixed 36px with 14px medium text", () => {
+    render(<Button size="md">Vorschau testen</Button>);
+    expect(screen.getByRole("button")).toHaveClass("h-9", "px-4", "text-sm", "font-medium");
+  });
+
   it("gives size control one fixed height and 14px text, bordered or not", () => {
     render(
       <>
@@ -112,10 +118,10 @@ describe("Button", () => {
         <Button variant="tinted-ai-dashed">+ Freier KI-Abschnitt</Button>
       </>,
     );
-    expect(screen.getByRole("button", { name: "+ Titel" })).toHaveClass("border-primary/50", "bg-primary/10", "text-primary");
-    expect(screen.getByRole("button", { name: "+ Zusammenfassung" })).toHaveClass("border-ai/50", "bg-ai-container", "text-on-ai-container");
+    expect(screen.getByRole("button", { name: "+ Titel" })).toHaveClass("border-primary", "bg-primary/10", "text-primary");
+    expect(screen.getByRole("button", { name: "+ Zusammenfassung" })).toHaveClass("border-ai", "bg-ai-container", "text-ai");
     const free = screen.getByRole("button", { name: "+ Freier KI-Abschnitt" });
-    expect(free).toHaveClass("border-dashed", "bg-ai-container", "text-on-ai-container");
+    expect(free).toHaveClass("border-dashed", "border-ai", "bg-ai-container", "text-ai");
   });
 
   it("marks the current page's own ghost control with the active tint", () => {
