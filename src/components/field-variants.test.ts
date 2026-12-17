@@ -42,7 +42,7 @@ const prefixesOf = (classes: string, token: string) =>
 describe("fieldVariants ai", () => {
   it("frames the field in the AI colour on a light AI fill, red when invalid", () => {
     const classes = fieldVariants({ variant: "ai" }).split(/\s+/);
-    expect(classes).toEqual(expect.arrayContaining(["border", "border-ai/40", "bg-ai/5", "rounded-field", "aria-[invalid=true]:border-error"]));
+    expect(classes).toEqual(expect.arrayContaining(["border", "border-ai/70", "bg-ai/5", "placeholder:text-ai", "rounded-field", "aria-[invalid=true]:border-error"]));
     expect(classes).not.toContain("border-outline-variant");
   });
 });

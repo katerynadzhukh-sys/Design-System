@@ -60,7 +60,7 @@ export const AiInstruction: Story = {
     const style = getComputedStyle(canvas.getByRole("textbox", { name: "Anweisung" }));
     const neutral = getComputedStyle(canvas.getByRole("textbox", { name: "Abschnitt" }));
     await expect(style.borderTopColor).not.toBe(neutral.borderTopColor);
-    await expect(style.borderTopColor).toBe(resolvedColor(canvasElement, "color-mix(in oklab, var(--color-ai) 40%, transparent)"));
+    await expect(style.borderTopColor).toBe(resolvedColor(canvasElement, "color-mix(in oklab, var(--color-ai) 70%, transparent)"));
   },
 };
 

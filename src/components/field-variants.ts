@@ -42,8 +42,10 @@ const fieldBox = "w-full text-on-surface";
  * rest — it is text then — but keeps the focus outline.
  *
  * `ai` — the framed field in the AI colour: what a model is told to write (a
- * template's AI section, ki-chat), on a light AI fill in an AI frame, the focus
- * halo in the AI tint. Sizes, radius and invalid state as `default`.
+ * template's AI section, ki-chat), on a light AI fill in an AI frame (70 %, 3:1
+ * against the surface), the focus halo in the AI tint; the placeholder in the AI
+ * colour, since the fill takes the neutral placeholder below 4.5:1 on dark.
+ * Sizes, radius and invalid state as `default`.
  *
  * Invalid state: `default` and `ai` turn their border red. `inline` and `title` have no
  * border to colour, so `aria-invalid` turns their placeholder red instead — a
@@ -64,7 +66,7 @@ export const fieldVariants = cva(
           "focus-visible:ring-(length:--field-focus-halo) focus-visible:ring-primary/10",
         ],
         ai: [
-          "rounded-field border border-ai/40 bg-ai/5 px-4 py-3",
+          "rounded-field border border-ai/70 bg-ai/5 px-4 py-3 placeholder:text-ai",
           "focus-visible:ring-(length:--field-focus-halo) focus-visible:ring-ai/10",
         ],
         inline:
