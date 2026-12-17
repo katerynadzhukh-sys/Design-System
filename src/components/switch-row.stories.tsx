@@ -34,6 +34,30 @@ function Tools() {
   );
 }
 
+function Formatting() {
+  const [names, setNames] = useState(true);
+  const [times, setTimes] = useState(true);
+  const [anonymous, setAnonymous] = useState(false);
+  return (
+    <div className="flex w-96 flex-col rounded-xl border border-outline-variant p-4">
+      <SwitchRow size="md" label="Sprechernamen" checked={names} onCheckedChange={setNames} />
+      <SwitchRow size="md" label="Zeitstempel" checked={times} onCheckedChange={setTimes} />
+      <SwitchRow size="md" label="Sprecher anonymisieren" checked={anonymous} onCheckedChange={setAnonymous} />
+    </div>
+  );
+}
+
+/** `size="md"`: switches as the main text of a settings card (a transcript's formatting) — 14px, text colour. */
+export const InSettingsCard: Story = {
+  render: () => <Formatting />,
+  // ORACLE: the developer's choice (17.12.2026) — 14px at normal weight.
+  play: async ({ canvasElement }) => {
+    const label = within(canvasElement).getByText("Sprechernamen");
+    await expect(getComputedStyle(label).fontSize).toBe("14px");
+    await expect(getComputedStyle(label).fontWeight).toBe("400");
+  },
+};
+
 /** The translator's „Bearbeitungswerkzeuge". */
 export const InPanelSection: Story = {
   render: () => <Tools />,

@@ -45,6 +45,14 @@ describe("SwitchRow", () => {
     expect(container.firstElementChild).toHaveClass("flex-row-reverse", "min-h-10");
   });
 
+  // Oracle: the developer (17.12.2026) — a settings card's switch labels at 14px in the text colour.
+  it("sets size md's label at 14px, normal weight, in the text colour", () => {
+    render(<SwitchRow size="md" label="Sprechernamen" checked onCheckedChange={() => {}} />);
+    const label = screen.getByText("Sprechernamen").closest("label");
+    expect(label).toHaveClass("text-sm", "font-normal", "text-on-surface");
+    expect(label).not.toHaveClass("text-on-surface-variant", "text-label-sm");
+  });
+
   it("gives the label a line box taller than its font, so the dots of Ü are not clipped", () => {
     render(<SwitchRow label="Live-Übersetzung" checked={false} onCheckedChange={() => {}} />);
     expect(screen.getByText("Live-Übersetzung")).toHaveClass("truncate", "leading-4");

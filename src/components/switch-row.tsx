@@ -26,27 +26,37 @@ export interface SwitchRowProps
   disabled?: boolean;
   /** The switch's id; generated when left out. */
   switchId?: string;
+  /**
+   * `default`: the side panel's 12px medium muted label. `md`: a 14px label in the text colour at
+   * normal weight — the main text of a settings card (a transcript's formatting switches), where 12px
+   * muted reads too small beside its 14px fields.
+   */
+  size?: "default" | "md";
 }
 
 const SwitchRow = React.forwardRef<HTMLDivElement, SwitchRowProps>(
-  ({ label, icon, checked, onCheckedChange, disabled, switchId, className, ...props }, ref) => {
+  ({ label, icon, checked, onCheckedChange, disabled, switchId, size = "default", className, ...props }, ref) => {
     const generated = React.useId();
     const id = switchId ?? generated;
     return (
       <div
         ref={ref}
         data-slot="switch-row"
+        data-size={size}
         className={cn("flex min-h-10 flex-row-reverse items-center justify-between gap-3 px-3", className)}
         {...props}
       >
         <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} className="peer" />
         <Label
           htmlFor={id}
-          className="flex min-w-0 items-center gap-3 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 [&_svg]:shrink-0"
+          className={cn(
+            "flex min-w-0 items-center gap-3 peer-disabled:cursor-not-allowed peer-disabled:opacity-60 [&_svg]:shrink-0",
+            size === "md" && "text-sm font-normal text-on-surface",
+          )}
         >
           {icon ? <span aria-hidden="true" className="contents">{icon}</span> : null}
           {/* `truncate` clips the line box: label-sm sets its leading to the font size, which cuts off the dots of „Ü". */}
-          <span className="truncate leading-4">{label}</span>
+          <span className={cn("truncate", size === "md" ? "leading-5" : "leading-4")}>{label}</span>
         </Label>
       </div>
     );
