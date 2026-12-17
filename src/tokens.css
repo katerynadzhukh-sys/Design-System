@@ -843,6 +843,11 @@ body {
   --color-primary-hover: #2a1070;
   --color-primary-active: #1a0848;
   --color-focus-ring: #5b3fbf;
+  /* The accent is violet itself: AI moves to rose, so it stays apart from it. */
+  --color-ai: #a8325a;
+  --color-on-ai: #ffffff;
+  --color-ai-container: #ffd9e2;
+  --color-on-ai-container: #5c0f2c;
 }
 [data-theme="dark"][data-accent="violet"] {
   --color-primary: var(--p-night-purple);
@@ -850,6 +855,10 @@ body {
   --color-primary-hover: color-mix(in oklab, var(--p-night-purple) 80%, white);
   --color-primary-active: color-mix(in oklab, var(--p-night-purple) 60%, white);
   --color-focus-ring: var(--p-night-purple);
+  --color-ai: var(--p-night-pink);
+  --color-on-ai: var(--p-night-900);
+  --color-ai-container: color-mix(in oklab, #a8325a 28%, var(--p-night-950));
+  --color-on-ai-container: var(--p-night-pink);
 }
 
 [data-accent="green"] {
