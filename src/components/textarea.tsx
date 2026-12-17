@@ -17,12 +17,13 @@ export interface TextareaProps
     VariantProps<typeof fieldVariants> {}
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, variant, ...props }, ref) => (
+  ({ className, variant, size, ...props }, ref) => (
     <textarea
       ref={ref}
       className={cn(
-        fieldVariants({ variant }),
-        ((variant ?? "default") === "default" || variant === "ai") && "min-h-24 resize-y",
+        fieldVariants({ variant, size }),
+        // Framed: resizable, at least 96px — or, `sm`, as high as its rows (40px for one).
+        ((variant ?? "default") === "default" || variant === "ai") && (size === "sm" ? "resize-y" : "min-h-24 resize-y"),
         className,
       )}
       {...props}

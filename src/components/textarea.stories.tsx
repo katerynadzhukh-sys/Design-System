@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { Textarea } from "./textarea";
+import { Input } from "./input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 import { resolvedColor } from "../test/fixtures/combobox-panel";
 import { Button } from "./button";
 import { Card } from "./card";
@@ -61,6 +63,40 @@ export const AiInstruction: Story = {
     const neutral = getComputedStyle(canvas.getByRole("textbox", { name: "Abschnitt" }));
     await expect(style.borderTopColor).not.toBe(neutral.borderTopColor);
     await expect(style.borderTopColor).toBe(resolvedColor(canvasElement, "color-mix(in oklab, var(--color-ai) 70%, transparent)"));
+  },
+};
+
+/**
+ * `size="sm"` on `Input`, `Textarea` (one row) and the `Select` trigger:
+ * 40px with 14px text — fields in a card of their own, as a template editor's
+ * blocks.
+ */
+export const SmallFields: Story = {
+  render: () => (
+    <div className="flex max-w-md flex-col gap-2.5">
+      <div className="flex gap-2">
+        <Select defaultValue="1">
+          <SelectTrigger size="sm" aria-label="Ebene" className="w-28">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="1">H1 (#)</SelectItem>
+            <SelectItem value="2">H2 (##)</SelectItem>
+          </SelectContent>
+        </Select>
+        <Input size="sm" aria-label="Überschrift" defaultValue="{{title}}" />
+      </div>
+      <Textarea size="sm" rows={1} aria-label="Text" defaultValue="Datum: {{date}} · {{participants}}" />
+      <Textarea size="sm" variant="ai" rows={2} aria-label="Anweisung" defaultValue="Fasse das Gespräch in 3–4 Sätzen zusammen." />
+    </div>
+  ),
+  // ORACLE: the Atlas proposal — one line of a block's field is 40px with 14px text.
+  play: async ({ canvas }) => {
+    for (const name of ["Ebene", "Überschrift", "Text"]) {
+      const field = canvas.getByRole(name === "Ebene" ? "combobox" : "textbox", { name });
+      await expect(Math.round(field.getBoundingClientRect().height)).toBe(40);
+      await expect(getComputedStyle(field).fontSize).toBe("14px");
+    }
   },
 };
 

@@ -47,6 +47,18 @@ describe("fieldVariants ai", () => {
   });
 });
 
+// Oracle: the Atlas proposal's template editor (17.12.2026) — a block's fields are 40px with 14px text and
+// 12px side padding.
+describe("fieldVariants size sm", () => {
+  it("narrows a framed field to 14px text and 12px side padding, and leaves the others alone", () => {
+    for (const variant of ["default", "ai"] as const) {
+      const classes = fieldVariants({ variant, size: "sm" }).split(/\s+/);
+      expect(classes).toEqual(expect.arrayContaining(["px-3", "py-[9px]", "text-sm"]));
+    }
+    expect(fieldVariants({ variant: "inline", size: "sm" }).split(/\s+/)).not.toContain("px-3");
+  });
+});
+
 describe("fieldFrameClassName", () => {
   const field = fieldVariants({ variant: "default" });
 

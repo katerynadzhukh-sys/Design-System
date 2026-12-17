@@ -17,7 +17,8 @@ import { fieldVariants } from "./field-variants";
  * Label/aria-label.
  */
 export interface InputProps
-  extends React.ComponentProps<"input">,
+  // The HTML `size` (a width in characters) gives way to the field's size.
+  extends Omit<React.ComponentProps<"input">, "size">,
     VariantProps<typeof fieldVariants> {
   /** Decorative icon inside the field, leading edge (e.g. `<Search />`). */
   leadingIcon?: React.ReactNode;
@@ -33,13 +34,13 @@ export interface InputProps
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, variant, leadingIcon, shortcutHint, ...props }, ref) => {
+  ({ className, type, variant, size, leadingIcon, shortcutHint, ...props }, ref) => {
     const input = (
       <input
         type={type}
         ref={ref}
         className={cn(
-          fieldVariants({ variant }),
+          fieldVariants({ variant, size }),
           // A one-line field follows the app-wide Style like a button
           // (Textarea keeps the field radius — a capsule does not fit a box).
           variant !== "inline" && variant !== "title" && variant !== "editable" && "rounded-[var(--ui-radius-control,var(--radius-field))]",

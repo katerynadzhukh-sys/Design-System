@@ -30,18 +30,20 @@ export interface SelectTriggerProps
    * gradient (e.g. a category under a title).
    */
   variant?: "field" | "ghost" | "editable";
+  /** The `field` trigger's size, as `Input`'s: `sm` is 40px with 14px text, beside `sm` fields. */
+  size?: "default" | "sm";
 }
 
 const SelectTrigger = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.Trigger>,
   SelectTriggerProps
->(({ className, children, variant = "field", ...props }, ref) => (
+>(({ className, children, variant = "field", size = "default", ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
     data-variant={variant}
     className={cn(
       variant === "field"
-        ? fieldVariants()
+        ? fieldVariants({ size })
         : variant === "editable"
           ? [
               // The text outline of fieldVariants' `editable`, on a button.

@@ -47,6 +47,9 @@ const fieldBox = "w-full text-on-surface";
  * colour, since the fill takes the neutral placeholder below 4.5:1 on dark.
  * Sizes, radius and invalid state as `default`.
  *
+ * `size="sm"` (framed variants): 40px for one line, 14px text, 12px side
+ * padding — fields in a card of their own (a template editor's blocks).
+ *
  * Invalid state: `default` and `ai` turn their border red. `inline` and `title` have no
  * border to colour, so `aria-invalid` turns their placeholder red instead — a
  * required field left empty is exactly when the placeholder is what shows.
@@ -82,9 +85,17 @@ export const fieldVariants = cva(
           "placeholder:text-current placeholder:opacity-60",
         ],
       },
+      // A framed field's size. `sm`: 40px for one line with 14px text and 12px side padding — fields inside
+      // a card of their own (a template editor's blocks); `default` is the form field (16px, ~50px).
+      size: {
+        default: "",
+        sm: "",
+      },
     },
+    compoundVariants: [{ variant: ["default", "ai"], size: "sm", class: "px-3 py-[9px] text-sm" }],
     defaultVariants: {
       variant: "default",
+      size: "default",
     },
   },
 );
