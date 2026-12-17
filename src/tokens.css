@@ -42,6 +42,11 @@
   --p-slate-800: #38415a;
   --p-slate-950: #111c2c;
 
+  /* Violett (ai) */
+  --p-violet-100: #ede5ff;
+  --p-violet-600: #6b3fd4;
+  --p-violet-800: #4a2a9e;
+
   /* Rose (tertiary) */
   --p-rose-50: #fffbff;
   --p-rose-100: #ffdad8;
@@ -481,6 +486,14 @@
   --color-info-container: var(--p-blue-100);
   --color-on-info-container: var(--p-blue-800);
 
+  /* AI is violet: what a model writes (a template's AI section, its instruction),
+     apart from what is filled in or fixed (primary). Not a status and not the
+     accent. violet-600 has 6.4:1 on white, on-ai-container 8.2:1 on its container. */
+  --color-ai: var(--p-violet-600);
+  --color-on-ai: var(--p-white);
+  --color-ai-container: var(--p-violet-100);
+  --color-on-ai-container: var(--p-violet-800);
+
   /* --------------------------------------------------------------------------
    * BRAND — Plattform-Wortmarke (Logo: „JLU [RAG]").
    * Werte aus der Brand-Vorlage: Badge #0056b3, Prefix-Navy #003366.
@@ -619,6 +632,13 @@
     --color-on-info: var(--p-night-900);
     --color-info-container: color-mix(in oklab, var(--p-blue-600) 28%, var(--p-night-950));
     --color-on-info-container: var(--p-blue-300);
+
+    /* AI on dark: the palette's purple (7:1 on the cards), its container a
+       28 % tint of the deep violet on the page black, as the status tones. */
+    --color-ai: var(--p-night-purple);
+    --color-on-ai: var(--p-night-900);
+    --color-ai-container: color-mix(in oklab, var(--p-violet-600) 28%, var(--p-night-950));
+    --color-on-ai-container: var(--p-night-purple);
 
     /* Primary kehrt sich um: im Dunkeln ist die Primärfarbe ein HELLER Akzent
        mit dunkler Schrift darauf (M3). Vorher blieb --color-primary in beiden

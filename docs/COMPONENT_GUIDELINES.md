@@ -41,6 +41,7 @@ governance.
 | Info / pending | `text-info` / `bg-info-container text-on-info-container` |
 | Warning | `text-warning` / `bg-warning-container text-on-warning-container` |
 | Caution (ended, revoked, expired) | `text-caution` / `bg-caution-container text-on-caution-container` |
+| What AI writes (a template's AI section) | `text-ai` / `bg-ai-container text-on-ai-container` |
 | Error / destructive | `text-error`; button: a destructive variant — every delete/remove action uses one ([Delete and remove actions](#delete-and-remove-actions)) |
 | Brand wordmark (use `<Logo>`) | `text-brand-wordmark` (prefix) + `bg-brand text-on-brand` (badge); badge is theme-invariant |
 | Elevation | `shadow-card`, `hover:shadow-card-hover`, `shadow-overlay` |
