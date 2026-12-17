@@ -95,6 +95,22 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toHaveClass("bg-success-container", "text-on-success-container", "border-success/30");
   });
 
+  // Oracle: ki-chat's template palette (screenshot of 17.12.2026): „+ Titel“ in blue, „+ Zusammenfassung“ in violet
+  // on a light fill of their colour, „+ Freier KI-Abschnitt“ in violet with a dashed frame.
+  it("renders the tinted building blocks in the accent and the AI colour, the free one dashed", () => {
+    render(
+      <>
+        <Button variant="tinted">+ Titel</Button>
+        <Button variant="tinted-ai">+ Zusammenfassung</Button>
+        <Button variant="tinted-ai-dashed">+ Freier KI-Abschnitt</Button>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "+ Titel" })).toHaveClass("border-primary/50", "bg-primary/10", "text-primary");
+    expect(screen.getByRole("button", { name: "+ Zusammenfassung" })).toHaveClass("border-ai/50", "bg-ai/10", "text-ai");
+    const free = screen.getByRole("button", { name: "+ Freier KI-Abschnitt" });
+    expect(free).toHaveClass("border-dashed", "bg-ai/10", "text-ai");
+  });
+
   it("marks the current page's own ghost control with the active tint", () => {
     render(<Button variant="ghost" aria-current="page">Glocke</Button>);
     expect(screen.getByRole("button", { name: "Glocke" }).className).toMatch(/aria-\[current=page\]:bg-primary\/10/);

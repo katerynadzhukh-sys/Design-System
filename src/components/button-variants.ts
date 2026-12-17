@@ -66,6 +66,12 @@ export const buttonVariants = cva(
           "text-on-surface-variant hover:text-on-surface",
           "aria-[pressed=true]:text-primary",
         ].join(" "),
+        // A building block to add, as in ki-chat's template palette („+ Titel“): a thin frame and a light fill
+        // in the accent colour, a step stronger on hover. `tinted-ai` is the same in the AI colour (what a model
+        // writes), `tinted-ai-dashed` with a dashed frame (a free AI section, still to be described).
+        tinted: "border border-primary/50 bg-primary/10 text-primary hover:bg-primary/15",
+        "tinted-ai": "border border-ai/50 bg-ai/10 text-ai hover:bg-ai/15",
+        "tinted-ai-dashed": "border border-dashed border-ai/60 bg-ai/10 text-ai hover:bg-ai/15",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

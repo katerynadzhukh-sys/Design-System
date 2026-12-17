@@ -27,6 +27,9 @@ const meta = {
         "ghost-primary",
         "dashed",
         "chip",
+        "tinted",
+        "tinted-ai",
+        "tinted-ai-dashed",
         "bare",
         "link",
       ],
@@ -60,6 +63,9 @@ export const Variants: Story = {
       <Button variant="ghost-primary">Ghost Primary</Button>
       <Button variant="dashed">Dashed</Button>
       <Button variant="chip">Chip</Button>
+      <Button variant="tinted">Tinted</Button>
+      <Button variant="tinted-ai">Tinted AI</Button>
+      <Button variant="tinted-ai-dashed">Tinted AI dashed</Button>
       <Button variant="bare">Bare</Button>
       <Button variant="link">Link</Button>
     </div>
@@ -220,6 +226,38 @@ export const ControlRow: Story = {
       await expect(Math.round(button.getBoundingClientRect().height)).toBe(44);
       await expect(getComputedStyle(button).fontSize).toBe("14px");
     }
+  },
+};
+
+/**
+ * `tinted`, `tinted-ai`, `tinted-ai-dashed`: building blocks to add, as in a
+ * template editor's palette (ki-chat) — what is filled in or fixed in the accent
+ * colour, what a model writes in the AI colour, a free AI section dashed.
+ */
+export const TintedPalette: Story = {
+  render: () => (
+    <div className="flex max-w-xl flex-col gap-3">
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="tinted">+ Titel</Button>
+        <Button size="sm" variant="tinted">+ Datum</Button>
+        <Button size="sm" variant="tinted">+ Überschrift</Button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="tinted-ai">+ Zusammenfassung</Button>
+        <Button size="sm" variant="tinted-ai">+ To-dos</Button>
+        <Button size="sm" variant="tinted-ai-dashed">+ Freier KI-Abschnitt</Button>
+      </div>
+    </div>
+  ),
+  // ORACLE: tokens.css — the text is the accent (`--color-primary`) or the AI colour (`--color-ai`), which
+  // differ; the free section's frame is dashed.
+  play: async ({ canvas, canvasElement }) => {
+    const accent = getComputedStyle(canvas.getByRole("button", { name: "+ Titel" })).color;
+    const ai = getComputedStyle(canvas.getByRole("button", { name: "+ Zusammenfassung" })).color;
+    await expect(accent).toBe(resolvedColor(canvasElement, "var(--color-primary)"));
+    await expect(ai).toBe(resolvedColor(canvasElement, "var(--color-ai)"));
+    await expect(ai).not.toBe(accent);
+    await expect(getComputedStyle(canvas.getByRole("button", { name: "+ Freier KI-Abschnitt" })).borderTopStyle).toBe("dashed");
   },
 };
 
