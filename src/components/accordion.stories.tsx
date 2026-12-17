@@ -4,9 +4,10 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./
 import { Badge } from "./badge";
 
 /**
- * The shadcn/ui `accordion` (https://ui.shadcn.com/r/styles/new-york-v4/accordion.json),
- * imported with the shadcn CLI: Radix Accordion — items fold under their
- * trigger, `type="single"` keeps one open, `type="multiple"` several. The
+ * Items that fold under their trigger: `type="single"` keeps one open,
+ * `type="multiple"` several. The shadcn/ui `accordion`
+ * (https://ui.shadcn.com/r/styles/new-york-v4/accordion.json), imported with
+ * the shadcn CLI; Radix Accordion. The
  * trigger takes any children before its chevron, so a second line (a summary
  * of what is folded) or a trailing count are composed there, not props.
  */
@@ -72,4 +73,30 @@ export const WithSummaryAndCount: Story = {
       ))}
     </Accordion>
   ),
+};
+
+/**
+ * One section on its own that folds under its title: an `Accordion` with a
+ * single item. `collapsible` lets it close again, `defaultValue` starts it
+ * open. The title is a level 3 heading, so it belongs under an `h2`.
+ */
+export const SingleSection: Story = {
+  args: { type: "single", collapsible: true },
+  render: (args) => (
+    <Accordion {...args} className="w-full max-w-xl">
+      <AccordionItem value="technik">
+        <AccordionTrigger>Technische Details</AccordionTrigger>
+        <AccordionContent>Zuletzt geändert am 12. März 2026, Version 4.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 3, name: "Technische Details" })).toBeVisible();
+    const trigger = canvas.getByRole("button", { name: "Technische Details" });
+    await userEvent.click(trigger);
+    await expect(canvas.getByText(/Version 4/)).toBeVisible();
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  },
 };

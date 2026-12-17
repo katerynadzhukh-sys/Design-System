@@ -3,8 +3,12 @@ import { type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { fieldVariants } from "./field-variants";
 
+export interface TextareaProps
+  extends React.ComponentProps<"textarea">,
+    VariantProps<typeof fieldVariants> {}
+
 /**
- * Shared multiline text field. Mirrors <Input> styling (tokens, focus ring,
+ * The multi-line text field. Mirrors <Input> styling (tokens, focus ring,
  * `aria-invalid` validation optics) via the shared fieldVariants.
  * `variant="inline"` is the borderless in-flow field for composers inside
  * Cards; `variant="editable"` edits a paragraph in place, keeping its look,
@@ -12,10 +16,6 @@ import { fieldVariants } from "./field-variants";
  * told to write). Min-height and the resize handle only make sense on the framed variants
  * (`default`, `ai`), so they are applied conditionally.
  */
-export interface TextareaProps
-  extends React.ComponentProps<"textarea">,
-    VariantProps<typeof fieldVariants> {}
-
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, variant, size, ...props }, ref) => (
     <textarea
