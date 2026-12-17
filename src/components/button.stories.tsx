@@ -247,16 +247,25 @@ export const TintedPalette: Story = {
         <Button size="sm" variant="tinted-ai">+ To-dos</Button>
         <Button size="sm" variant="tinted-ai-dashed">+ Freier KI-Abschnitt</Button>
       </div>
+      {/* With the violet accent, AI moves to rose, so the two groups stay apart. */}
+      <div data-accent="violet" className="flex flex-wrap gap-2">
+        <Button size="sm" variant="tinted">+ Teilnehmer</Button>
+        <Button size="sm" variant="tinted-ai">+ Entscheidungen</Button>
+      </div>
     </div>
   ),
-  // ORACLE: tokens.css — the text is the accent (`--color-primary`) or the AI colour (`--color-ai`), which
-  // differ; the free section's frame is dashed.
+  // ORACLE: tokens.css — the accent block's text is `--color-primary`, the AI block's frame `--color-ai` at
+  // 50 %, and the two frames differ, also with the violet accent (AI then rose); the free section's frame is dashed.
   play: async ({ canvas, canvasElement }) => {
     const accent = getComputedStyle(canvas.getByRole("button", { name: "+ Titel" })).color;
-    const ai = getComputedStyle(canvas.getByRole("button", { name: "+ Zusammenfassung" })).color;
+    const ai = getComputedStyle(canvas.getByRole("button", { name: "+ Zusammenfassung" })).borderTopColor;
     await expect(accent).toBe(resolvedColor(canvasElement, "var(--color-primary)"));
-    await expect(ai).toBe(resolvedColor(canvasElement, "var(--color-ai)"));
-    await expect(ai).not.toBe(accent);
+    await expect(ai).toBe(resolvedColor(canvasElement, "color-mix(in oklab, var(--color-ai) 50%, transparent)"));
+    await expect(ai).not.toBe(getComputedStyle(canvas.getByRole("button", { name: "+ Titel" })).borderTopColor);
+    // The violet accent: the AI frame is not the accent's.
+    const violetAccent = getComputedStyle(canvas.getByRole("button", { name: "+ Teilnehmer" })).borderTopColor;
+    const violetAi = getComputedStyle(canvas.getByRole("button", { name: "+ Entscheidungen" })).borderTopColor;
+    await expect(violetAi).not.toBe(violetAccent);
     await expect(getComputedStyle(canvas.getByRole("button", { name: "+ Freier KI-Abschnitt" })).borderTopStyle).toBe("dashed");
   },
 };

@@ -106,9 +106,9 @@ describe("Button", () => {
       </>,
     );
     expect(screen.getByRole("button", { name: "+ Titel" })).toHaveClass("border-primary/50", "bg-primary/10", "text-primary");
-    expect(screen.getByRole("button", { name: "+ Zusammenfassung" })).toHaveClass("border-ai/50", "bg-ai/10", "text-ai");
+    expect(screen.getByRole("button", { name: "+ Zusammenfassung" })).toHaveClass("border-ai/50", "bg-ai-container", "text-on-ai-container");
     const free = screen.getByRole("button", { name: "+ Freier KI-Abschnitt" });
-    expect(free).toHaveClass("border-dashed", "bg-ai/10", "text-ai");
+    expect(free).toHaveClass("border-dashed", "bg-ai-container", "text-on-ai-container");
   });
 
   it("marks the current page's own ghost control with the active tint", () => {
